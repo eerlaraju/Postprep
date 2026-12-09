@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#C62828">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PostPrep">
+    <title>PostPrep - India Post Exam App</title>
+    <style>
+        :root {
+            --primary: #C62828;
+            --primary-dark: #8E0000;
+            --accent: #FFB300;
+            --bg: #F2F4F8;
+            --surface: #FFFFFF;
+            --text-main: #1A1C1E;
+            --text-sub: #5F6368;
+            --green: #2E7D32;
+            --red: #D32F2F;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            background-color: #E0E4EC;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Mobile App Shell */
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 25px rgba(0,0,0,0.15);
+            padding-bottom: 70px; /* Space for bottom nav */
+        }
+
+        /* App Top Bar */
+        .app-bar {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 16px 18px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+        }
+        .app-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .app-icon {
+            background: var(--accent);
+            color: var(--primary-dark);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .app-title h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.3px; }
+        .app-title span { font-size: 0.72rem; opacity: 0.88; display: block; }
+
+        .install-pill {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Content Area */
+        .screen {
+            padding: 16px;
+            flex: 1;
+            animation: fadeIn 0.25s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden { display: none !important; }
+
+        /* Banner Card */
+        .hero-banner {
+            background: linear-gradient(135deg, #263238, #37474F);
+            color: white;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-banner h2 { margin: 0 0 6px; font-size: 1.1rem; color: var(--accent); }
+        .hero-banner p { margin: 0; font-size: 0.85rem; line-height: 1.4; opacity: 0.9; }
+        .tag-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .mini-tag {
+            background: rgba(255,255,255,0.12);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+        }
+
+        /* Section Heading */
+        .sec-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 14px 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Test Cards */
+        .test-card {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.15s;
+            border: 1px solid #EAECEF;
+        }
+        .test-card:active { transform: scale(0.98); }
+        .test-info h3 { margin: 0 0 4px; font-size: 0.98rem; color: var(--text-main); }
+        .test-info p { margin: 0; font-size: 0.8rem; color: var(--text-sub); }
+        .play-btn {
+            background: #FFEBEE;
+            color: var(--primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        /* Quiz Active View */
+        .progress-wrap {
+            background: #DCE1E8;
+            height: 6px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .progress-fill {
+            background: var(--primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 12px;
+        }
+        .q-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+        }
+        .q-en { font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px; line-height: 1.4; }
+        .q-te { font-size: 0.95rem; color: #37474F; margin-bottom: 16px; line-height: 1.5; padding-bottom: 12px; border-bottom: 1px dashed #E0E0E0; }
+
+        .opt-item {
+            width: 100%;
+            text-align: left;
+            background: #F8F9FA;
+            border: 1.5px solid #E0E4E8;
+            border-radius: 12px;
+            padding: 13px 14px;
+            margin-bottom: 10px;
+            font-size: 0.92rem;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.15s;
+        }
+        .opt-item:active:not(:disabled) { transform: scale(0.99); }
+        .opt-letter {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #E8EAED;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .opt-item.correct {
+            background: #E8F5E9;
+            border-color: var(--green);
+            color: #1B5E20;
+            font-weight: 600;
+        }
+        .opt-item.correct .opt-letter { background: var(--green); color: white; }
+        .opt-item.wrong {
+            background: #FFEBEE;
+            border-color: var(--red);
+            color: #B71C1C;
+        }
+        .opt-item.wrong .opt-letter { background: var(--red); color: white; }
+
+        .exp-panel {
+            background: #E3F2FD;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 14px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #0D47A1;
+            border-left: 4px solid #1976D2;
+        }
+
+        .action-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(198, 40, 40, 0.3);
+        }
+
+        /* Bottom Navigation Bar (App Style) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            height: 64px;
+            background: var(--surface);
+            border-top: 1px solid #E0E4E8;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 200;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-sub);
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            height: 100%;
+            gap: 3px;
+        }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 1.25rem; }
+
+        /* Modal for Install Guide */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 500;
+        }
+        .bottom-sheet {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 20px 20px 0 0;
+            padding: 22px;
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+    </style>
+<style>
+/* Styles for the starter page. They only apply to its own classes. */
+.hello-page {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f5f2ed;
+  color: #1b1817;
+}
+
+.hello-card {
+  max-width: 28rem;
+  margin: 1.5rem;
+  padding: 2rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.hello-card h1 {
+  margin-top: 0;
+  color: #c2560c;
+}
+
+.hello-card button {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: #fe9615;
+  color: #1b1817;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- TOP APP HEADER -->
+    <div class="app-bar">
+        <div class="app-title">
+            <div class="app-icon">📮</div>
+            <div>
+                <h1>PostPrep App</h1>
+                <span>MTS & Postman / Mail Guard</span>
+            </div>
+        </div>
+        <button class="install-pill" onclick="toggleInstallModal(true)">📲 Install App</button>
+    </div>
+
+    <!-- SCREEN 1: HOME -->
+    <div id="tab-home" class="screen">
+        <div class="hero-banner">
+            <h2>India Post Departmental Exam</h2>
+            <p>Practice Previous Year Questions in English & Telugu with instant Postal Manual explanations.</p>
+            <div class="tag-row">
+                <span class="mini-tag">✔ No Negative Marking</span>
+                <span class="mini-tag">✔ Instant Rules</span>
+                <span class="mini-tag">✔ Bilingual</span>
+            </div>
+        </div>
+
+        <div class="sec-title">
+            <span>📚 Practice Sets & PYQs</span>
+            <span style="font-size:0.78rem; color:var(--primary);">+2 Marks / Q</span>
+        </div>
+
+        <div class="test-card" onclick="startTest('pyq_mts')">
+            <div class="test-info">
+                <h3>MTS Previous Year Paper - Set 1</h3>
+                <p>PO Guide Part-I, Postal Manual Vol-V & GK (5 Qs)</p>
+            </div>
+            <div class="play-btn">▶</div>
+        </div>
+
+        <div class="test-card" onclick="startTest('pyq_postman')">
+            <div class="test-info">
+                <h3>Postman / Mail Guard - Set 1</h3>
+                <p>Delivery Norms, Franking, Speed Post & IPO (5 Qs)</p>
+            </div>
+            <div class="play-btn">▶</div>
+        </div>
+
+        <div class="test-card" onclick="startTest('mixed_marathon')">
+            <div class="test-info">
+                <h3>Full Combined Practice (All 10 Qs)</h3>
+                <p>Complete Revision Set - English + తెలుగు</p>
+            </div>
+            <div class="play-btn">▶</div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: ACTIVE QUIZ -->
+    <div id="tab-quiz" class="screen hidden">
+        <div class="quiz-meta">
+            <span id="q-step">Q 1 of 5</span>
+            <span style="color:var(--green);">No Negative Marking</span>
+            <span id="q-timer">00:00</span>
+        </div>
+        <div class="progress-wrap">
+            <div id="progress-bar" class="progress-fill"></div>
+        </div>
+
+        <div class="q-card">
+            <div id="q-en" class="q-en"></div>
+            <div id="q-te" class="q-te"></div>
+            <div id="options-list"></div>
+            <div id="exp-box" class="exp-panel hidden"></div>
+            <button id="next-q-btn" class="action-btn hidden" onclick="nextQuestion()">Next Question ➔</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: RESULT -->
+    <div id="tab-result" class="screen hidden">
+        <div class="q-card" style="text-align:center; padding:28px 18px;">
+            <div style="font-size:2.5rem; margin-bottom:8px;">🏆</div>
+            <h2 style="margin:0 0 6px;">Test Completed!</h2>
+            <p style="color:var(--text-sub); font-size:0.88rem; margin:0 0 18px;">No Negative Marking Applied</p>
+            <div style="font-size:2.2rem; font-weight:800; color:var(--primary);" id="res-score">0 / 10</div>
+            <p id="res-msg" style="font-size:0.95rem; margin:12px 0 20px;"></p>
+            <button class="action-btn" onclick="switchTab('home')">Back to Home</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: MISTAKES REVISION -->
+    <div id="tab-mistakes" class="screen hidden">
+        <div class="sec-title">
+            <span>📌 Wrong Answers to Revise</span>
+            <span style="font-size:0.78rem; color:var(--red); cursor:pointer;" onclick="clearMistakes()">Clear All</span>
+        </div>
+        <div id="mistakes-list"></div>
+    </div>
+
+    <!-- SCREEN 5: STATS / HISTORY -->
+    <div id="tab-stats" class="screen hidden">
+        <div class="sec-title"><span>📊 Your Test History</span></div>
+        <div id="history-list"></div>
+    </div>
+
+    <!-- BOTTOM APP NAVIGATION -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+            <span class="nav-icon">🏠</span>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" id="nav-mistakes" onclick="switchTab('mistakes')">
+            <span class="nav-icon">📌</span>
+            <span>Mistakes</span>
+        </div>
+        <div class="nav-item" id="nav-stats" onclick="switchTab('stats')">
+            <span class="nav-icon">📊</span>
+            <span>Scores</span>
+        </div>
+    </div>
+</div>
+
+<!-- INSTALL APP GUIDE BOTTOM SHEET -->
+<div id="install-modal" class="modal-overlay hidden" onclick="toggleInstallModal(false)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <h3 style="margin-top:0; color:var(--primary);">📲 Install as Mobile App</h3>
+        <p style="font-size:0.9rem; line-height:1.5; color:#333;">
+            Ee web app ni mee phone Home Screen meeda normal app laga install chesukovachu:
+        </p>
+        <ul style="font-size:0.88rem; line-height:1.6; padding-left:18px; color:#444;">
+            <li><strong>Android (Chrome):</strong> Paina right side <b>⋮ (3 dots)</b> nokki <b>"Add to Home screen"</b> leda <b>"Install app"</b> click cheyandi.</li>
+            <li><strong>iPhone (Safari):</strong> Kindha <b>Share icon (⬆️)</b> nokki <b>"Add to Home Screen"</b> select cheyandi.</li>
+        </ul>
+        <button class="action-btn" onclick="toggleInstallModal(false)">Got It / సరే</button>
+    </div>
+</div>
+
+<script>
+    const DB = {
+        pyq_mts: [
+            {
+                id: "m1",
+                en: "What is the maximum weight limit for a Book Packet in India Post?",
+                te: "భారత తపాలా శాఖలో బుక్ ప్యాకెట్ (Book Packet) యొక్క గరిష్ట బరువు పరిమితి ఎంత?",
+                opts: ["2 Kg (2 కిలోలు)", "4 Kg (4 కిలోలు)", "5 Kg (5 కిలోలు)", "10 Kg (10 కిలోలు)"],
+                ans: 2,
+                exp: "<strong>PO Guide Part-I:</strong> Maximum weight of a Book Packet shall not exceed 5 Kg.<br><strong>తెలుగు:</strong> బుక్ ప్యాకెట్ గరిష్ట బరువు 5 కిలోగ్రాములకు మించకూడదు."
+            },
+            {
+                id: "m2",
+                en: "Who is primarily responsible for the safe custody of mails and cash in a Post Office?",
+                te: "పోస్టాఫీసులో మెయిల్స్ మరియు నగదు భద్రతకు ప్రాథమిక బాధ్యత వహించేది ఎవరు?",
+                opts: ["Postman (పోస్ట్‌మ్యాన్)", "Postmaster / SPM (పోస్ట్‌మాస్టర్)", "Mail Overseer (మెయిల్ ఓవర్‌సీర్)", "MTS"],
+                ans: 1,
+                exp: "<strong>Postal Manual Vol-V:</strong> The Postmaster is primarily responsible for the safe custody of mails and cash.<br><strong>తెలుగు:</strong> కార్యాలయంలోని మెయిల్స్ మరియు నగదు భద్రతకు పోస్ట్‌మాస్టర్ బాధ్యత వహిస్తారు."
+            },
+            {
+                id: "m3",
+                en: "National Postal Week is celebrated every year in India from:",
+                te: "భారతదేశంలో ప్రతి సంవత్సరం జాతీయ తపాలా వారోత్సవాలు (National Postal Week) ఎప్పుడు జరుపుకుంటారు?",
+                opts: ["August 9 - 15", "September 9 - 15", "October 9 - 15", "November 9 - 15"],
+                ans: 2,
+                exp: "<strong>GK / Postal:</strong> World Post Day is Oct 9, and National Postal Week is celebrated from Oct 9 to Oct 15.<br><strong>తెలుగు:</strong> ప్రతి సంవత్సరం అక్టోబర్ 9 నుండి 15 వరకు జాతీయ తపాలా వారోత్సవాలు నిర్వహిస్తారు."
+            },
+            {
+                id: "m4",
+                en: "What is the validity period of an Indian Postal Order (IPO) without second commission?",
+                te: "రెండవ కమీషన్ లేకుండా ఇండియన్ పోస్టల్ ఆర్డర్ (IPO) చెల్లుబాటు కాలం ఎంత?",
+                opts: ["6 Months", "12 Months", "24 Months", "36 Months"],
+                ans: 2,
+                exp: "<strong>PO Guide Part-I:</strong> An IPO is valid for 24 months from the last day of the month of issue without second commission.<br><strong>తెలుగు:</strong> జారీ చేసిన నెల చివరి రోజు నుండి 24 నెలల వరకు IPO చెల్లుబాటు అవుతుంది."
+            },
+            {
+                id: "m5",
+                en: "Which article of the Indian Constitution establishes the Election Commission of India?",
+                te: "భారత రాజ్యాంగంలోని ఏ ఆర్టికల్ ప్రకారం ఎన్నికల సంఘం ఏర్పాటు చేయబడింది?",
+                opts: ["Article 280", "Article 315", "Article 324", "Article 356"],
+                ans: 2,
+                exp: "<strong>Indian Polity:</strong> Article 324 deals with the Election Commission of India.<br><strong>తెలుగు:</strong> ఆర్టికల్ 324 భారత ఎన్నికల సంఘం గురించి తెలుపుతుంది."
+            }
+        ],
+        pyq_postman: [
+            {
+                id: "p1",
+                en: "What is the maximum weight limit of an Inland Letter Card (ILC)?",
+                te: "ఇన్‌ల్యాండ్ లెటర్ కార్డ్ (ILC) యొక్క గరిష్ట బరువు పరిమితి ఎంత?",
+                opts: ["3 Grams", "5 Grams", "10 Grams", "20 Grams"],
+                ans: 1,
+                exp: "<strong>PO Guide Part-I (Clause 118):</strong> Weight of an Inland Letter Card must not exceed 5 grams.<br><strong>తెలుగు:</strong> ఇన్‌ల్యాండ్ లెటర్ కార్డ్ గరిష్ట బరువు 5 గ్రాములు."
+            },
+            {
+                id: "p2",
+                en: "What is the color of the Letter Box meant exclusively for Metro cities?",
+                te: "మెట్రో నగరాల ఉత్తరాల కోసం ప్రత్యేకంగా ఉంచే లెటర్ బాక్స్ రంగు ఏమిటి?",
+                opts: ["Red (ఎరుపు)", "Green (ఆకుపచ్చ)", "Blue (నీలం)", "Yellow (పసుపు)"],
+                ans: 2,
+                exp: "<strong>PO Guide Part-I:</strong> Blue letter boxes are for Metro cities, Green for local mail, and Red for non-local mail.<br><strong>తెలుగు:</strong> నీలం (Blue) లెటర్ బాక్స్ మెట్రో నగరాలకు వెళ్లే ఉత్తరాలకు ఉపయోగిస్తారు."
+            },
+            {
+                id: "p3",
+                en: "Who grants the license for using a Franking Machine?",
+                te: "ఫ్రాంకింగ్ మెషీన్ (Franking Machine) ఉపయోగించడానికి లైసెన్స్ ఎవరు ఇస్తారు?",
+                opts: ["Sub-Postmaster", "Inspector of Posts", "Head of the Postal Division (SP/SSP)", "PMG"],
+                ans: 2,
+                exp: "<strong>PO Guide Part-I:</strong> Head of the Postal Division grants the license for a Franking Machine.<br><strong>తెలుగు:</strong> పోస్టల్ డివిజన్ హెడ్ (SP/SSP) ఫ్రాంకింగ్ మెషీన్ లైసెన్స్ జారీ చేస్తారు."
+            },
+            {
+                id: "p4",
+                en: "Maximum ex-gratia compensation payable for loss of an uninsured Inland Registered article is:",
+                te: "బీమా చేయని ఇన్‌ల్యాండ్ రిజిస్టర్డ్ ఆర్టికల్ పోయినట్లయితే చెల్లించే గరిష్ట పరిహారం ఎంత?",
+                opts: ["Rs. 100", "Rs. 500", "Rs. 1000", "Rs. 2500"],
+                ans: 0,
+                exp: "<strong>PO Guide Part-I:</strong> Maximum compensation up to Rs. 100 may be granted for loss of an inland registered article.<br><strong>తెలుగు:</strong> రిజిస్టర్డ్ ఆర్టికల్ పోతే గరిష్టంగా రూ. 100 పరిహారం చెల్లించవచ్చు."
+            },
+            {
+                id: "p5",
+                en: "Which service allows customers to collect unregistered mail at a Post Office without disclosing residential address?",
+                te: "ఇంటి చిరునామా వెల్లడించకుండా పోస్టాఫీసులోనే ఉత్తరాలు పొందే సదుపాయం ఏది?",
+                opts: ["Poste Restante", "Post Box", "Business Reply", "Direct Post"],
+                ans: 1,
+                exp: "<strong>PO Guide Part-I:</strong> Post Box facility allows subscribers to receive fully prepaid unregistered mail at the Post Office.<br><strong>తెలుగు:</strong> పోస్ట్ బాక్స్ (Post Box) సదుపాయం ద్వారా ఇంటి చిరునామా ఇవ్వకుండానే ఉత్తరాలు పొందవచ్చు."
+            }
+        ]
+    };
+    DB.mixed_marathon = [...DB.pyq_mts, ...DB.pyq_postman];
+
+    let activeList = [];
+    let activeTitle = "";
+    let idx = 0;
+    let score = 0;
+    let sec = 0;
+    let timer = null;
+
+    function switchTab(tab) {
+        clearInterval(timer);
+        ['home', 'quiz', 'result', 'mistakes', 'stats'].forEach(t => {
+            document.getElementById('tab-' + t).classList.add('hidden');
+        });
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+        document.getElementById('tab-' + tab).classList.remove('hidden');
+        if (document.getElementById('nav-' + tab)) {
+            document.getElementById('nav-' + tab).classList.add('active');
+        }
+
+        if (tab === 'mistakes') renderMistakes();
+        if (tab === 'stats') renderStats();
+    }
+
+    function startTest(key) {
+        activeList = DB[key];
+        activeTitle = key === 'pyq_mts' ? 'MTS PYQ Set 1' : key === 'pyq_postman' ? 'Postman PYQ Set 1' : 'Combined Marathon';
+        idx = 0;
+        score = 0;
+        sec = 0;
+        switchTab('quiz');
+
+        timer = setInterval(() => {
+            sec++;
+            let m = String(Math.floor(sec / 60)).padStart(2, '0');
+            let s = String(sec % 60).padStart(2, '0');
+            document.getElementById('q-timer').innerText = `${m}:${s}`;
+        }, 1000);
+
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const q = activeList[idx];
+        document.getElementById('q-step').innerText = `Q ${idx + 1} of ${activeList.length}`;
+        document.getElementById('progress-bar').style.width = `${((idx + 1) / activeList.length) * 100}%`;
+        document.getElementById('q-en').innerText = q.en;
+        document.getElementById('q-te').innerText = q.te;
+
+        const list = document.getElementById('options-list');
+        list.innerHTML = '';
+        document.getElementById('exp-box').classList.add('hidden');
+        document.getElementById('next-q-btn').classList.add('hidden');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        q.opts.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-item';
+            btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+            btn.onclick = () => selectAnswer(i, btn);
+            list.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(chosen, btnEl) {
+        const q = activeList[idx];
+        const all = document.querySelectorAll('.opt-item');
+        all.forEach((b, i) => {
+            b.disabled = true;
+            if (i === q.ans) b.classList.add('correct');
+        });
+
+        if (chosen === q.ans) {
+            score += 2;
+        } else {
+            btnEl.classList.add('wrong');
+            saveMistake(q);
+        }
+
+        const exp = document.getElementById('exp-box');
+        exp.innerHTML = q.exp;
+        exp.classList.remove('hidden');
+
+        const nextBtn = document.getElementById('next-q-btn');
+        nextBtn.innerText = idx === activeList.length - 1 ? 'View Result 🏆' : 'Next Question ➔';
+        nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+        idx++;
+        if (idx < activeList.length) {
+            renderQuestion();
+        } else {
+            finishTest();
+        }
+    }
+
+    function finishTest() {
+        clearInterval(timer);
+        const total = activeList.length * 2;
+        document.getElementById('res-score').innerText = `${score} / ${total}`;
+        document.getElementById('res-msg').innerText = `Meeru ${activeList.length} lo ${score / 2} correct chesaru!`;
+
+        let hist = JSON.parse(localStorage.getItem('postprep_hist') || '[]');
+        hist.unshift({ title: activeTitle, score: `${score}/${total}`, date: new Date().toLocaleDateString() });
+        localStorage.setItem('postprep_hist', JSON.stringify(hist.slice(0, 15)));
+
+        switchTab('result');
+    }
+
+    function saveMistake(q) {
+        let mistakes = JSON.parse(localStorage.getItem('postprep_mistakes') || '[]');
+        if (!mistakes.some(m => m.id === q.id)) {
+            mistakes.push(q);
+            localStorage.setItem('postprep_mistakes', JSON.stringify(mistakes));
+        }
+    }
+
+    function renderMistakes() {
+        const box = document.getElementById('mistakes-list');
+        const mistakes = JSON.parse(localStorage.getItem('postprep_mistakes') || '[]');
+        if (mistakes.length === 0) {
+            box.innerHTML = `<div class="q-card" style="text-align:center; color:#666;">No wrong answers saved yet! Practice tests rayandi.</div>`;
+            return;
+        }
+        box.innerHTML = mistakes.map(m => `
+            <div class="q-card" style="margin-bottom:12px;">
+                <div class="q-en" style="font-size:0.92rem;">${m.en}</div>
+                <div class="q-te" style="font-size:0.86rem;">${m.te}</div>
+                <div style="color:var(--green); font-weight:700; font-size:0.88rem;">✔ Correct: ${m.opts[m.ans]}</div>
+                <div class="exp-panel" style="margin-top:8px; font-size:0.82rem;">${m.exp}</div>
+            </div>
+        `).join('');
+    }
+
+    function clearMistakes() {
+        localStorage.removeItem('postprep_mistakes');
+        renderMistakes();
+    }
+
+    function renderStats() {
+        const box = document.getElementById('history-list');
+        const hist = JSON.parse(localStorage.getItem('postprep_hist') || '[]');
+        if (hist.length === 0) {
+            box.innerHTML = `<div class="q-card" style="text-align:center; color:#666;">Inka ye test attempt cheyaledu.</div>`;
+            return;
+        }
+        box.innerHTML = hist.map(h => `
+            <div class="test-card">
+                <div class="test-info">
+                    <h3>${h.title}</h3>
+                    <p>Date: ${h.date}</p>
+                </div>
+                <div style="font-weight:800; color:var(--primary); font-size:1rem;">${h.score}</div>
+            </div>
+        `).join('');
+    }
+
+    function toggleInstallModal(show) {
+        document.getElementById('install-modal').classList.toggle('hidden', !show);
+    }
+</script>
+
+<script>
+// Script for the starter page. It does nothing if the button isn't there.
+const button = document.getElementById('greet');
+const message = document.getElementById('message');
+let clicks = 0;
+
+if (button && message) {
+  button.addEventListener('click', () => {
+    clicks += 1;
+    message.textContent = `Hello! You clicked ${clicks} time${clicks === 1 ? '' : 's'}.`;
+    console.log('Button clicked', clicks);
+  });
+}
+
+</script>
+</body>
+</html>
